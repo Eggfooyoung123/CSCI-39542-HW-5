@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Poker Bankroll Tracker</title>
+</head>
+<body>
+  <h1>♠️ Poker Session Tracker ♥️</h1>
+
+  <!-- Create the HTML Form -->
+  <h3>Add New Session</h3>
+  <form action="/addSession" method="POST">
+    <input type="text" placeholder="Location (e.g. Borgata, Home Game)" name="location" required>
+    <input type="text" placeholder="Game (e.g. 1/2 NLH, $20 Tournament)" name="game" required>
+    <input type="number" placeholder="Profit/Loss ($)" name="profit" required>
+    <button type="submit">Submit Session</button>
+  </form>
+
+  <hr>
+
+  <!-- Looping through MongoDB documents -->
+  <h3>Past Sessions</h3>
+  <ul>
+    <% for(let i = 0; i < pokerSessions.length; i++) { %>
+      <li>
+        <strong><%= pokerSessions[i].location %></strong> - <%= pokerSessions[i].game %>: 
+        <span>$<%= pokerSessions[i].profit %></span>
+        
+        <!-- Delete the button linked to this specific location -->
+        <button class="delete-btn" data-location="<%= pokerSessions[i].location %>">Delete</button>
+      </li>
+    <% } %>
+  </ul>
+
+  <hr>
+
+  <!-- Update panel -->
+  <h3>Quick Update Profit</h3>
+  <p>Type the exact location name to change its profit value:</p>
+  <div>
+    <input type="text" id="update-location" placeholder="Exact Location Name">
+    <input type="number" id="update-profit" placeholder="New Profit Value">
+    <button id="update-button">Update Last Session Profit</button>
+  </div>
+
+  <script>
+
+    document.getElementById('update-button').addEventListener('click', () => {
+      const loc = document.getElementById('update-location').value;
+      const newProf = document.getElementById('update-profit').value;
+
+      fetch('/updateSession', {
+        method: 'put',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          location: loc,
+          newProfit: newProf
+        })
+      })
+      .then(res => {
+        if (res.ok) return res.json();
+      })
+      .then(response => {
+        alert(response);
+        window.location.reload(); 
+      });
+    });
+
+
+    const deleteButtons = document.querySelectorAll('.delete-btn');
+    deleteButtons.forEach(button => {
+      button.addEventListener('click', (e) => {
+        const locToDelete = e.target.getAttribute('data-location');
+
+        fetch('/deleteSession', {
+          method: 'delete',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            location: locToDelete
+          })
+        })
+        .then(res => {
+          if (res.ok) return res.json();
+        })
+        .then(response => {
+          alert(response);
+          window.location.reload(); 
+        });
+      });
+    });
+  </script>
+</body>
+</html>
